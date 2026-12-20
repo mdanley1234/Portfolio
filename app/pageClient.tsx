@@ -17,6 +17,7 @@ import DarkVeil from '@/lib/bits/DarkVeil';
 import EmblaCarousel from '@/lib/carousel/EmblaCarousel';
 import ProjectCard from '@/lib/ProjectCard';
 import ExperienceTimeline from '@/lib/ExperienceTimeline';
+import ExperienceAurora from '@/lib/ExperienceAurora';
 import Tag from '@/lib/Tag';
 import { Experience } from '@/lib/getExperiences';
 
@@ -154,6 +155,7 @@ export default function PageClient({ projects, experiences }: PageClientProps) {
   const homeRef = useRef<HTMLDivElement | null>(null);
   const projectsRef = useRef<HTMLDivElement | null>(null);
   const experienceRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
 
   // Hero parallax.
   //
@@ -185,6 +187,7 @@ export default function PageClient({ projects, experiences }: PageClientProps) {
 
       {/* Sticky Header */}
       <motion.header
+        ref={headerRef}
         className="fixed top-0 left-0 right-0 z-50
         flex items-center justify-between
         px-4 sm:px-6
@@ -239,9 +242,18 @@ export default function PageClient({ projects, experiences }: PageClientProps) {
                 <motion.button
                   key={item}
                   onClick={() => {
-                    refMap[item]?.current?.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start'
+                    const section = refMap[item].current;
+                    if (!section) return;
+                    const heading = section.querySelector<HTMLElement>('h2') ?? section;
+                    let headingTop = 0;
+                    // Layout offsets exclude the projects' temporary reveal transform.
+                    for (let node: HTMLElement | null = heading; node; node = node.offsetParent as HTMLElement | null) {
+                      headingTop += node.offsetTop;
+                    }
+                    const clearance = (headerRef.current?.getBoundingClientRect().height ?? 0) + 24;
+                    window.scrollTo({
+                      top: item === 'Home' ? 0 : Math.max(0, headingTop - clearance),
+                      behavior: reduceMotion ? 'instant' : 'smooth'
                     });
                   }}
                   className={`transition-colors relative group px-4 py-2  ${isActive
@@ -452,10 +464,6 @@ export default function PageClient({ projects, experiences }: PageClientProps) {
       </section>
 
       {/* Projects Section */}
-      {/* z-10: the experience section below pulls its container up with -mt-32,
-          which overlaps the foot of this one. Both are positioned and neither
-          painted a background, so the overlap was invisible but it still won
-          hit testing — and it sat exactly on the carousel's arrows. */}
       <section id="projects" className="py-16 sm:py-28 relative z-10" ref={projectsRef}>
         <div className="container mx-auto px-6">
           <motion.div
@@ -484,9 +492,10 @@ export default function PageClient({ projects, experiences }: PageClientProps) {
       </section >
 
       {/* Experience Section */}
-      <section id="experience" className="relative" ref={experienceRef}>
-        <div className="container mx-auto px-10 -mt-32 py-18">
-          <h2 className="text-4xl font-bold text-white text-left py-12">
+      <section id="experience" aria-labelledby="experience-heading" className="relative isolate py-12 sm:py-20" ref={experienceRef}>
+        <ExperienceAurora sectionRef={experienceRef} />
+        <div className="relative z-10 mx-auto max-w-5xl px-6 sm:px-10">
+          <h2 id="experience-heading" className="mb-10 text-3xl font-bold text-white sm:mb-12 sm:text-4xl">
             Relevant Experience
           </h2>
           <ExperienceTimeline experiences={experiences} />

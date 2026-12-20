@@ -8,6 +8,11 @@ export interface Experience {
   position: string;
   start: string;
   end: string;
+  rank?: number;
+  logo?: string;
+  location?: string;
+  employmentType?: string;
+  hasDescription: boolean;
   slug: string;
   content: React.ReactElement; // The compiled MDX content
 }
@@ -41,6 +46,11 @@ export async function getExperiences(): Promise<Experience[]> {
         position: data.position ?? "",
         start: data.start ?? "",
         end: data.end ?? "",
+        rank: typeof data.rank === 'number' && Number.isFinite(data.rank) ? data.rank : undefined,
+        logo: typeof data.logo === 'string' ? data.logo : undefined,
+        location: typeof data.location === 'string' ? data.location : undefined,
+        employmentType: typeof data.employmentType === 'string' ? data.employmentType : undefined,
+        hasDescription: Boolean(mdxContent.trim()),
         slug,
         content, // This is the compiled React component
       };

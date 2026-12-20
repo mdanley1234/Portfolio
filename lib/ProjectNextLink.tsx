@@ -11,7 +11,7 @@ import { ArrowRight } from 'lucide-react';
 export default function ProjectNextLink({
   project,
 }: {
-  project: { slug: string; title: string; summary?: string; coverImage?: string | null };
+  project: { slug: string; title: string; summary?: string; coverImage?: string | null; coverBackground?: string; coverFit?: 'cover' | 'contain' };
 }) {
   return (
     <Link
@@ -25,7 +25,8 @@ export default function ProjectNextLink({
             alt=""
             fill
             sizes="112px"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className={`${project.coverFit === 'contain' ? 'object-contain p-2' : 'object-cover'} transition-transform duration-500 group-hover:scale-105`}
+            style={{ backgroundColor: project.coverBackground }}
           />
         </div>
       )}

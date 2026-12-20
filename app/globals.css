@@ -210,6 +210,85 @@ body {
 }
 
 /* -----------------------
+   Experience aurora
+   ----------------------- */
+
+/* Same 262-degree purple ramp as the hero. The sticky drawing stays viewport
+   sized even though the experience list is several screens tall. Clip rather
+   than hidden preserves sticky positioning and contains the side overflow. */
+.experience-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.experience-aurora-viewport {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+}
+
+.experience-aurora-side {
+  position: absolute;
+  top: -8%;
+  bottom: -8%;
+  width: clamp(12rem, calc((100vw - 64rem) / 2 + 15rem), 38rem);
+  opacity: 0.8;
+  mask-image: linear-gradient(to right, black 32%, rgb(0 0 0 / 0.7) 60%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 32%, rgb(0 0 0 / 0.7) 60%, transparent 100%);
+}
+
+.experience-aurora-side--left { left: -6rem; }
+.experience-aurora-side--right { right: -6rem; transform: scaleX(-1); }
+
+.experience-aurora-field {
+  position: absolute;
+  top: -20%;
+  width: 100%;
+  height: 140%;
+  transform-origin: 0 70%;
+}
+
+.experience-aurora-side svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 0 50%;
+  animation: aurora-flow 24s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.experience-aurora-curtain--1 { opacity: 0.62; }
+.experience-aurora-curtain--2 { opacity: 0.38; }
+.experience-aurora-curtain--3 { opacity: 0.24; }
+.experience-aurora-side--right svg { animation-delay: -17s; animation-duration: 31s; }
+.experience-aurora[data-running="true"] svg { animation-play-state: running; }
+
+@keyframes aurora-flow {
+  0% { transform: translate3d(-22px, -28px, 0) skewY(-5deg) scaleX(0.85); }
+  50% { transform: translate3d(20px, 10px, 0) skewY(3deg) scaleX(1.08); }
+  100% { transform: translate3d(-5px, 32px, 0) skewY(-2deg) scaleX(0.94); }
+}
+
+@media (max-width: 1023px) {
+  .experience-aurora-side { opacity: 0.38; }
+}
+
+@media (max-width: 639px) {
+  .experience-aurora-side { width: 18rem; opacity: 0.35; }
+  .experience-aurora-side--left { left: -4rem; }
+  .experience-aurora-side--right { right: -4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-aurora-side svg { animation: none; }
+}
+
+/* -----------------------
    Mach diamond plume
    ----------------------- */
 

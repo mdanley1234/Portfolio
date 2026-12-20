@@ -29,7 +29,8 @@ export default function ProjectsPage() {
                     alt={project.title}
                     fill
                     sizes="(max-width: 640px) 92vw, 46vw"
-                    className="object-cover"
+                    className={project.coverFit === 'contain' ? 'object-contain p-4' : 'object-cover'}
+                    style={{ backgroundColor: project.coverBackground }}
                   />
                 </div>
               )}

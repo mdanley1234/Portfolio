@@ -1,0 +1,16 @@
+{
+  "assets": [
+    {
+      "output": "public/images/gopticas/pcb-layout.webp",
+      "source": "C:/Users/micha/Downloads/Portfolio-20261220T023658Z-1-001/Portfolio/Screenshot 2026-11-22 180405.png",
+      "provenance": "User-provided GOPTICAS KiCad full-board layout screenshot",
+      "processing": "Lossless WebP conversion, original dimensions, no crop"
+    },
+    {
+      "output": "public/images/gopticas/mcu-routing.webp",
+      "source": "C:/Users/micha/Downloads/Portfolio-20261220T023658Z-1-001/Portfolio/Screenshot 2026-11-21 185815.png",
+      "provenance": "User-provided GOPTICAS KiCad microcontroller routing screenshot",
+      "processing": "Lossless WebP conversion, original dimensions, no crop"
+    }
+  ]
+}

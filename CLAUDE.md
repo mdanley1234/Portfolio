@@ -11,7 +11,7 @@ npm run lint     # Run ESLint
 npm start        # Start production server
 ```
 
-There are no test commands configured.
+Experience grouping tests: `node --test lib/experience-groups.test.mjs` (no npm test script).
 
 ## Architecture
 
@@ -33,6 +33,8 @@ All content lives as MDX files in `content/`:
 ```yaml
 # Read by lib/getProjects.tsx — feeds the homepage carousel and /projects
 title, start, end, summary, coverImage, tags (string[]), rank (sort order)
+coverBackground     # optional CSS background color behind transparent cover images
+coverFit: "contain" # optional: show the entire cover with padding instead of cropping
 
 # Read straight off matter() in app/projects/[slug]/page.tsx — feature layout only
 layout: "feature"   # opt-in. Without it the page renders heading-first, as before
@@ -59,7 +61,16 @@ cutting a dedicated hero crop into `public/images/` over reaching for it.
 **Experience frontmatter schema:**
 ```yaml
 company, position, start, end
+rank (optional number; company sort priority)
+logo, location, employmentType (optional strings)
 ```
+
+Use one MDX file per role; matching company names group promotions together.
+`logo` points to a local WebP under `public/images/experience/` (URL:
+`/images/experience/...webp`). Source provenance is recorded in
+`.impeccable/experience-logo-sources.json`. Logos render through `next/image`
+with decorative empty alt text because adjacent text identifies the company;
+`Building2` is the fallback when no logo is supplied.
 
 ### Project detail pages
 
@@ -166,11 +177,9 @@ Registered in `mdx-components/` and injected at render time for project detail p
   Embla trims the snaps that would scroll past the end, so seven slides give
   five stops at three-up.
 
-  The arrows moved below the track to give the heading its own row, which put
-  them under the experience section's `-mt-32` overlap. Both sections are
-  positioned and neither paints a background, so the overlap was invisible but
-  still won hit testing and the arrows went dead. `#projects` carries
-  `relative z-10` for that reason — do not remove it.
+  The experience section no longer overlaps the carousel with a negative
+  margin. Keep the existing `relative z-10` on `#projects` for its stacking
+  order; the former overlap is no longer its justification.
 - `lib/Tag.jsx` — sized in `em`, not px, so a tag scales with whatever sets its
   font size (the project card does). The ratios are calibrated so a tag in a
   16px context — the project banner, the `/projects` index — is pixel-identical
@@ -180,7 +189,37 @@ Registered in `mdx-components/` and injected at render time for project detail p
   single stroked path. Fontless on purpose (favicons render without webfonts,
   so `font-family` is a coin flip) and free of anything under ~4px on the 64
   grid, because the working size is a 16px tab.
-- `lib/ExperienceTimeline.jsx` — the experience section. Orders entries by an optional frontmatter `rank`, otherwise ongoing roles first then by `end` date descending (the order a resume uses); a role whose `end` is "Present" gets a filled timeline node. From `xl` entries alternate sides and the rail steps with them — offset `DELTA` right on a left-hand entry, `DELTA` left on a right-hand one, joined by a horizontal jog in the gap between the two, so each card gains `DELTA` over an even split. Below `xl` it collapses to a single left-rail column, because half a container is too narrow to read in. Plain React + framer-motion, no component library.
+- `lib/ExperienceTimeline.jsx` — a single-column experience list at all sizes,
+  with company groups separated by thin rules and role descriptions always
+  visible when MDX body content exists. Multiple-role groups use the company
+  name as their heading, with role titles beneath; a single role uses its job
+  title as the heading and company beneath. Multiple roles within a company
+  have connected nodes; single roles
+  do not. It inherits the site's Rubik typography, black background, white
+  headings, and muted secondary text.
+  `lib/experience-groups.mjs` groups separate MDX records by company name,
+  ignoring case and normalizing surrounding/repeated whitespace. Roles sort
+  with Present/Current first, then end date descending, start date descending,
+  and slug as a tie-breaker. Companies sort by their lowest optional numeric
+  `rank` (unranked last), then by their newest role using that same order;
+  rank does not reorder roles within a company. Test the helper with
+  `node --test lib/experience-groups.test.mjs`.
+
+- `lib/ExperienceAurora.tsx` adds hero-purple SVG curtains along the experience
+  margins. Its absolute, sticky viewport layer contributes no layout height;
+  damped scroll progress controls opacity (90% by 40% of the entrance and fully
+  visible by 65%) and an angled entrance with vertical
+  vertical parallax at half the page's scroll distance through the full list.
+  A ResizeObserver measures the section to size the field for its full travel.
+  The final viewport angles the light outward while keeping it visible at the
+  bottom (no exit fade or sideways retreat). Overscan the field vertically
+  so its edges stay outside the viewport while moving.
+  Animate the whole SVG rather than paths inside its blur filter.
+  CSS in `app/globals.css` softens the effect
+  on smaller screens. Loops pause offscreen and in hidden tabs; reduced motion
+  keeps the glow while disabling parallax and curtain movement, including when
+  the visitor changes that setting while the page is open. Keep it behind the text
+  and noninteractive.
 
 ### Mach diamond plume
 

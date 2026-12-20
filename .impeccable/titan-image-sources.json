@@ -1,0 +1,50 @@
+[
+  {
+    "path": "public/images/titan/cover.webp",
+    "origin": "User-supplied TITAN_photos_3_of_4.zip / IMG_0948.HEIC; board-focused crop",
+    "crop": {
+      "left": 400,
+      "top": 1250,
+      "width": 1650,
+      "height": 1395
+    }
+  },
+  {
+    "path": "public/images/titan/hero.webp",
+    "origin": "User-supplied TITAN_photos_1_of_4.zip / IMG_0928.HEIC; wide crop",
+    "crop": {
+      "left": 0,
+      "top": 300,
+      "width": 2200,
+      "height": 1100
+    }
+  },
+  {
+    "path": "public/images/titan/board.webp",
+    "origin": "User-supplied TITAN_photos_3_of_4.zip / IMG_0948.HEIC; assembled board detail",
+    "crop": {
+      "left": 540,
+      "top": 1250,
+      "width": 1250,
+      "height": 1400
+    }
+  },
+  {
+    "path": "public/images/titan/render.webp",
+    "origin": "https://lpd.dukerocketry.com/_astro/titan-board.VWCOUMqf_Z2sFgF8.webp"
+  },
+  {
+    "path": "public/images/titan/fabrication.webp",
+    "origin": "User-supplied TITAN_photos_1_of_4.zip / IMG_0911.HEIC"
+  },
+  {
+    "path": "public/images/titan/bench.webp",
+    "origin": "User-supplied TITAN_photos_3_of_4.zip / IMG_0947.HEIC; bench detail",
+    "crop": {
+      "left": 400,
+      "top": 900,
+      "width": 1600,
+      "height": 1500
+    }
+  }
+]

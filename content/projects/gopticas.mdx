@@ -57,8 +57,8 @@ The system's loads require several supply voltages: 12 V solenoid valves, a 24 V
 The logic supply is managed separately. A power multiplexer selects between the internal 5 V rail and USB power before a regulator generates 3.3 V for the microcontroller and serial transceivers. This lets the logic operate from USB during programming without powering the valves or motors from the computer.
 
 <img
-  src="/images/gopticas/render-2.webp"
-  alt="GOPTICAS PCB render showing the power circuitry, serial connectors, and terminal arrangement."
+  src="/images/gopticas/pcb-layout.webp"
+  alt="Full-board GOPTICAS layout in KiCad, showing copper pours, routed traces, sixteen output channels, and four DB9 connector footprints."
   className="rounded-xl"
 />
 
@@ -69,6 +69,12 @@ The output bank expands the original relay interface into sixteen MOSFET-driven,
 MOSFET selection accounts for both supply voltage and the microcontroller's 3.3 V gate drive. The 12 V and 5 V channels use AO3400A devices, while the 24 V channels use 40 V-rated SI2356DS devices with on-resistance specified at a low gate voltage. Labelled screw terminals identify each output's supply rail and provide direct connections to the lab hardware.
 
 ## Instrument Interfaces and Firmware
+
+<img
+  src="/images/gopticas/mcu-routing.webp"
+  alt="KiCad routing close-up around the GOPTICAS STM32 microcontroller, showing red and blue copper traces, vias, the oscillator, and boot circuitry."
+  className="rounded-xl"
+/>
 
 Four DB9 ports carry three-wire RS-232 connections to the instruments. Two dual-channel transceivers translate between the microcontroller and RS-232 voltage levels, integrating the function previously provided by the separate USB hub. USB-C, an SWD header, and boot/reset buttons provide access for programming and debugging.
 
@@ -87,9 +93,3 @@ The documented firmware milestone was a compiling bring-up skeleton. USB communi
 The four-layer PCB measures 158 × 63 mm and was prepared for top-side assembly by JLCPCB. The design places the switched outputs along one edge and the four DB9 connectors along the opposite edge, keeping external connections accessible around the board perimeter.
 
 Manufacturing cost also influenced component selection. Moving suitable passives and output MOSFETs to JLCPCB's Basic parts catalogue, and choosing compatible lower-cost inductors, reduced the quoted cost by approximately $98 across a two-board order. These changes retained the required electrical ratings while making the integrated design more economical to produce.
-
-<img
-  src="/images/gopticas/render-3.webp"
-  alt="Additional render of the GOPTICAS control board and its peripheral connections."
-  className="rounded-xl"
-/>

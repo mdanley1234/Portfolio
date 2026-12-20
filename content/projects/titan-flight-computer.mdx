@@ -1,0 +1,132 @@
+---
+title: "TITAN Flight Computer"
+start: "Fall 2026"
+end: "Present"
+summary: "A modular flight computer for Duke AERO's Prometheus rocket, integrating peripheral power and data links, radio communication, CAN, and provisions for local flight recording."
+coverImage: "/images/titan/render.webp"
+coverBackground: "#000000"
+coverFit: "contain"
+layout: "feature"
+heroImage: "/images/titan/hero.webp"
+heroAlt: "TITAN v1.0 between the sampling and actuator boards on a laboratory workbench."
+heroPosition: "50% 48%"
+tagline: "One controller design for the vehicle and ground avionics of Project Prometheus."
+facts:
+  - label: "Role"
+    value: "TITAN development lead, within Duke AERO's electrical and controls team"
+  - label: "Platform"
+    value: "STM32F411CEU6 on a WeAct BlackPill V3.1 or later"
+  - label: "Peripheral links"
+    value: "3 independent BDPI ports: full-duplex RS-485 at 2 Mbaud"
+  - label: "Radio"
+    value: "Core2021-HF module with Semtech LR2021"
+  - label: "CAN interface"
+    value: "MCP2518FD controller and TCAN3414 transceiver"
+  - label: "Power"
+    value: "4S battery input, 5 V distribution, local 3.3 V regulation"
+  - label: "Status"
+    value: "V1 hardware assembled; bring-up and revision work in progress"
+tags: [PCB Design, Embedded Systems, Circuit Analysis]
+rank: 1
+---
+
+## Project Overview
+
+TITAN is the flight computer for Project Prometheus, Duke AERO's electric pump-fed liquid rocket program. It sits between the vehicle's sensors, actuators, radio, and pump controller, providing the central hardware platform for coordinating the avionics system. The same PCB design is used for both the Vehicle Management System aboard the rocket and the Ground Management System, with separate firmware roles.
+
+I led development of the TITAN board within our electrical and controls team. The design brings the microcontroller, radio interface, CAN hardware, power conversion, and three peripheral-board connections onto a common platform. Sampling and actuator electronics remain separate boards, so their designs can evolve without rebuilding the flight computer around each change.
+
+## TITAN V1.0 Hardware
+
+<div className="not-prose grid gap-6 sm:grid-cols-2">
+  <figure>
+    <img
+      src="/images/titan/render.webp"
+      alt="CAD render of TITAN v1.0 showing its radio module, BlackPill headers, and three RJ45 ports."
+      className="w-full rounded-xl"
+    />
+    <figcaption className="mt-3 text-sm leading-relaxed text-neutral-400">TITAN v1.0 board render. Render credit: Duke AERO LPD.</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/images/titan/board.webp"
+      alt="Assembled TITAN board with its BlackPill controller, radio module, and three BDPI connectors."
+      className="w-full rounded-xl"
+    />
+    <figcaption className="mt-3 text-sm leading-relaxed text-neutral-400">Assembled hardware during bring-up, including radio-module rework.</figcaption>
+  </figure>
+</div>
+
+The controller is an STM32F411CEU6 on a WeAct BlackPill module. Three hardware USARTs provide independent communication channels to peripheral boards. Two SPI buses divide the remaining work: radio and CAN share SPI2, while SPI1 is reserved for W25Q-series flash on the BlackPill's onboard footprint. Keeping recording on its own bus prevents radio or CAN transactions from occupying the same bus as flight-data writes.
+
+| Function | Hardware |
+| :--- | :--- |
+| Central processing | STM32F411CEU6 on a BlackPill module |
+| Peripheral communication | Three SP3490EN full-duplex transceivers |
+| Radio | Core2021-HF module with LR2021 |
+| CAN | MCP2518FD controller + TCAN3414 transceiver |
+| Power conversion | TPS56A37 buck + AP7361C regulators |
+| Local recording provision | W25Q footprint on dedicated SPI1; part and capacity pending |
+
+## BDPI: Board Data & Power Interface
+
+BDPI is the hardware contract connecting TITAN to its peripheral boards. Instead of giving every board a different cable and power connection, it standardizes the connector, signal assignments, electrical requirements, and power budget. A compliant sampling or actuator board can therefore connect to a TITAN port without requiring the controller hardware to change.
+
+Each link uses a straight-through Cat5e-or-better cable with an RJ45 connector. Two twisted pairs carry independent transmit and receive signals, while the remaining two pairs distribute 5 V and ground. Although it uses familiar Ethernet cabling, **BDPI is a custom interface, not Ethernet**. Each TITAN port connects to one peripheral board; the three ports are separate point-to-point links rather than a shared multidrop bus.
+
+| Interface property | BDPI 1.0 |
+| :--- | :--- |
+| Data | Full-duplex differential signaling, with separate transmit and receive pairs |
+| Signaling rate | 2,000,000 baud |
+| Power | 5 V nominal, up to 1 A continuous per link within the cable's voltage-drop budget |
+| Cable | Straight-through Cat5e or better, using T-568B wiring |
+| Load-power extension | Separate two-position BDPI-HV connector for raw battery power |
+
+The separate BDPI-HV connection carries battery power to loads such as servos that exceed the RJ45 power budget. This keeps higher-current actuator power out of the low-voltage data connector while retaining the same communications interface across peripheral boards.
+
+### Signal Integrity and Idle Behavior
+
+Differential signaling helps the links tolerate electrical noise around the motor drive and switching loads. TITAN's receive pairs include 120-ohm termination and 470-ohm pull-up/pull-down bias resistors. The bias matters because termination alone can leave a disconnected receiver near zero differential voltage, where noise may produce unwanted UART activity. The implemented network establishes a defined idle state, with approximately 346 mV differential in the documented worst-case calculation.
+
+The 2 Mbaud rate was selected to divide exactly from the intended 50 MHz and 100 MHz peripheral clocks at 16-times oversampling. This gives the three USARTs a consistent hardware baseline; the firmware clock configuration must match that plan.
+
+### Cable Length and Power Are Separate Limits
+
+BDPI's current specification distinguishes short interboard connections from longer terminated runs. Its design figures are approximately 2 m without termination and 50 m with termination at 2 Mbaud. Power delivery becomes restrictive sooner at higher loads: the 1 A interface ceiling is not a promise of 1 A at the far end of a 50 m cable.
+
+The proposed roughly 150 m operator link falls outside this profile. A separate long-haul design remains open, covering a lower data rate, local power, and isolation. Keeping that boundary explicit avoids treating the flight-stack interface as an already-qualified ground cable solution.
+
+## Hardware Integration Decisions
+
+The STM32F411 has no built-in CAN controller, so TITAN uses an MCP2518FD over SPI and a separate TCAN3414 transceiver. Radio and CAN share SPI2 through individual chip-select lines, while the flash interface remains independent on SPI1.
+
+Pin allocation also required a tradeoff: the third USART occupies PA11 and PA12, which are otherwise used for USB. TITAN therefore relies on SWD for normal programming and debugging, while preserving the USART1 ROM bootloader path for recovery. Native USB DFU is unavailable in this pin assignment.
+
+Power enters from a dedicated 4S battery and is stepped down to 5 V. The BlackPill's onboard regulator supplies its MCU, while TITAN's own regulators supply the radio, CAN devices, and differential transceivers. The BDPI ports distribute 5 V; BDPI-HV passes raw battery power separately.
+
+## Assembly and Bring-Up
+
+<div className="not-prose grid gap-6 sm:grid-cols-2">
+  <figure>
+    <img
+      src="/images/titan/fabrication.webp"
+      alt="TITAN boards after fabrication, with assembled connectors and component footprints visible on protective foam."
+      className="w-full rounded-xl"
+    />
+    <figcaption className="mt-3 text-sm leading-relaxed text-neutral-400">The first hardware batch.</figcaption>
+  </figure>
+  <figure>
+    <img
+      src="/images/titan/bench.webp"
+      alt="TITAN on the workbench beside soldering equipment during assembly and rework."
+      className="w-full rounded-xl"
+    />
+    <figcaption className="mt-3 text-sm leading-relaxed text-neutral-400">Board assembly and bench work.</figcaption>
+  </figure>
+</div>
+
+The first boards exposed a reversed radio-module footprint and prompted rework, along with a revision list covering reverse-polarity protection, under/overvoltage protection, and power-source management. These are changes identified for the next hardware iteration, rather than protections already demonstrated on v1.
+
+The team's firmware plan uses a shared Zephyr platform with separate vehicle and ground applications. Electrical bring-up, protocol integration, communications testing, and recording are prerequisites to system qualification. TITAN remains an active hardware and integration project; assembled boards do not by themselves establish static-fire or flight readiness.
+
+For the broader vehicle and team context, see [Duke AERO's Liquid Propulsion Division](https://lpd.dukerocketry.com/).

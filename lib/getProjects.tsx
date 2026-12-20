@@ -9,6 +9,8 @@ export interface Project {
   end: string;
   summary: string;
   coverImage: string | null;
+  coverBackground?: string;
+  coverFit?: 'cover' | 'contain';
   tags: string[];
   rank: number;
 }
@@ -36,6 +38,8 @@ export function getProjects(): Project[] {
         end: data.end ?? "",
         summary: data.summary ?? "",
         coverImage: data.coverImage ?? null,
+        coverBackground: typeof data.coverBackground === 'string' ? data.coverBackground : undefined,
+        coverFit: data.coverFit === 'contain' ? 'contain' : undefined,
         tags: Array.isArray(data.tags) ? data.tags : [],
         rank: data.rank ?? Infinity,
       };

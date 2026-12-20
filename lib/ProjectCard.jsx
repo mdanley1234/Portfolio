@@ -115,7 +115,8 @@ export default function ProjectCard({ project }) {
                   alt={project.title}
                   fill
                   sizes="(max-width: 767px) 92vw, 440px"
-                  className="object-cover"
+                  className={project.coverFit === 'contain' ? 'object-contain p-[1em]' : 'object-cover'}
+                  style={{ backgroundColor: project.coverBackground }}
                 />
               ) : (
                 <Code size="3em" className="text-white/50" />

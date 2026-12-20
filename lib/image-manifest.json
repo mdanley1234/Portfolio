@@ -43,6 +43,30 @@
     "width": 829,
     "height": 271
   },
+  "/images/gopticas/board.webp": {
+    "width": 2000,
+    "height": 1500
+  },
+  "/images/gopticas/cover.webp": {
+    "width": 1200,
+    "height": 1014
+  },
+  "/images/gopticas/hero.webp": {
+    "width": 1920,
+    "height": 1080
+  },
+  "/images/gopticas/render-1.webp": {
+    "width": 1793,
+    "height": 1130
+  },
+  "/images/gopticas/render-2.webp": {
+    "width": 1793,
+    "height": 1130
+  },
+  "/images/gopticas/render-3.webp": {
+    "width": 1793,
+    "height": 1130
+  },
   "/images/homelab/build.webp": {
     "width": 1600,
     "height": 2135

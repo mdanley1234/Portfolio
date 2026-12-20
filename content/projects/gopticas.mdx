@@ -1,0 +1,95 @@
+---
+title: "GOPTICAS"
+start: "Fall 2026"
+end: "Fall 2026"
+summary: "A custom gas-control PCB for Duke's Cassar Lab, consolidating mass flow controller communication, valve switching, and protected power distribution."
+coverImage: "/images/gopticas/cover.webp"
+layout: "feature"
+heroImage: "/images/gopticas/hero.webp"
+heroAlt: "GOPTICAS control board with four DB9 serial connectors and a row of green output terminals."
+tagline: "An integrated control board for laboratory gas mixing and automated stream switching."
+facts:
+  - label: "Client"
+    value: "Cassar Lab, Duke University"
+  - label: "Controller"
+    value: "STM32F072CBT6 — ARM Cortex-M0, FreeRTOS"
+  - label: "Communication"
+    value: "4 RS-232 ports; USB-C interface for a single PC connection"
+  - label: "Outputs"
+    value: "16 low-side channels across 12 V, 5 V, and 24 V rails"
+  - label: "Power"
+    value: "24 V input with reverse-polarity, transient, and eFuse protection"
+  - label: "PCB"
+    value: "158 × 63 mm, 4 layers, designed in KiCad"
+tags: [PCB Design, Circuit Analysis, Embedded Systems]
+rank: 2
+---
+
+## Project Overview
+
+GOPTICAS is a gas-mixing and stream-switching system used by the Cassar Lab at Duke University. Three Alicat mass flow controllers meter nitrogen, hydrogen, and air, while electrically controlled valves select between a sample stream and reference gases. A desktop application coordinates the sequence and records measured flows alongside the active stream, allowing researchers to associate their measurements with the gas conditions at that time.
+
+Working alongside a team, I helped develop a custom control board to consolidate the system's electronics. The existing setup used an Arduino-based interface card for relay switching and a separate four-port USB-to-RS-232 hub for the mass flow controllers. Our replacement brings serial communication, load switching, and power distribution onto one PCB, with a USB-C connection intended to provide a single interface to the lab computer.
+
+## Integrated Control Board
+
+<img
+  src="/images/gopticas/render-1.webp"
+  alt="Angled render of the GOPTICAS PCB showing the four DB9 ports, STM32 microcontroller, and output terminals."
+  className="rounded-xl"
+/>
+
+The board is built around a bare STM32F072CBT6 microcontroller. Its four hardware USARTs support the three existing mass flow controllers and leave a fourth serial port available for expansion. Native USB, sufficient GPIO for sixteen outputs, and support for FreeRTOS allow the same controller to handle communication and switching without an additional development board.
+
+| Objective | Component | Design approach |
+| :--- | :--- | :--- |
+| Central control | STM32F072CBT6 | Integrates four serial interfaces, sixteen control outputs, USB, and firmware execution on a single microcontroller. |
+| Instrument communication | Two SP3232E transceivers | Convert 3.3 V logic to RS-232 levels for four standard DB9 instrument connections. |
+| Power conversion | Two TPS54360B buck converters | Generate separate 12 V and 5 V rails directly from the protected 24 V supply. |
+| Input protection | AO4485, TVS diode, TPS16630 eFuse | Provide reverse-polarity protection, transient suppression, and current limiting at approximately 2.9 A. |
+| Load switching | AO3400A and SI2356DS MOSFETs | Switch valves, pumps, and other loads across three supply voltages. |
+| Logic supply | TPS2117 power mux and AP7361C regulator | Allow the control electronics to run from the board supply or USB during programming. |
+
+## Power Distribution and Protection
+
+The system's loads require several supply voltages: 12 V solenoid valves, a 24 V pump, and provision for a 5 V motor. A single external 24 V supply feeds the board through reverse-polarity protection, a transient suppressor, and an eFuse before reaching the output stages and two buck converters. Each converter runs directly from 24 V, avoiding a cascaded arrangement in which changes on the 12 V rail would also feed the 5 V converter.
+
+The logic supply is managed separately. A power multiplexer selects between the internal 5 V rail and USB power before a regulator generates 3.3 V for the microcontroller and serial transceivers. This lets the logic operate from USB during programming without powering the valves or motors from the computer.
+
+<img
+  src="/images/gopticas/render-2.webp"
+  alt="GOPTICAS PCB render showing the power circuitry, serial connectors, and terminal arrangement."
+  className="rounded-xl"
+/>
+
+## Sixteen Switched Outputs
+
+The output bank expands the original relay interface into sixteen MOSFET-driven, low-side channels. Twelve channels supply 12 V loads, two support 5 V loads, and two support 24 V loads. Each channel includes a gate pull-down to keep it off during reset and a flyback diode for inductive loads.
+
+MOSFET selection accounts for both supply voltage and the microcontroller's 3.3 V gate drive. The 12 V and 5 V channels use AO3400A devices, while the 24 V channels use 40 V-rated SI2356DS devices with on-resistance specified at a low gate voltage. Labelled screw terminals identify each output's supply rail and provide direct connections to the lab hardware.
+
+## Instrument Interfaces and Firmware
+
+Four DB9 ports carry three-wire RS-232 connections to the instruments. Two dual-channel transceivers translate between the microcontroller and RS-232 voltage levels, integrating the function previously provided by the separate USB hub. USB-C, an SWD header, and boot/reset buttons provide access for programming and debugging.
+
+The FreeRTOS bring-up firmware establishes the clock configuration, initializes all sixteen outputs low, and provides interrupt-driven serial communication with an echo-test mode for bench checks. Fault handlers turn off the outputs and illuminate the fault indicator. The existing desktop software's nitrogen-flow interlock provides an important requirement for the replacement system: loss of carrier flow must stop gas delivery.
+
+The documented firmware milestone was a compiling bring-up skeleton. USB communication with the desktop application, instrument polling, and automated cycle scheduling were identified as subsequent integration work.
+
+## Fabrication
+
+<img
+  src="/images/gopticas/board.webp"
+  alt="Photograph of the fabricated GOPTICAS control board."
+  className="rounded-xl"
+/>
+
+The four-layer PCB measures 158 × 63 mm and was prepared for top-side assembly by JLCPCB. The design places the switched outputs along one edge and the four DB9 connectors along the opposite edge, keeping external connections accessible around the board perimeter.
+
+Manufacturing cost also influenced component selection. Moving suitable passives and output MOSFETs to JLCPCB's Basic parts catalogue, and choosing compatible lower-cost inductors, reduced the quoted cost by approximately $98 across a two-board order. These changes retained the required electrical ratings while making the integrated design more economical to produce.
+
+<img
+  src="/images/gopticas/render-3.webp"
+  alt="Additional render of the GOPTICAS control board and its peripheral connections."
+  className="rounded-xl"
+/>
